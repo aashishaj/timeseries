@@ -431,7 +431,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("-v", "--verbose", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p = sub.add_parser("paper", help="2% daily paper experiment: research, start, advance, status")
+    p = sub.add_parser("paper", help="2%% daily paper experiment: research, start, advance, status")
     p.add_argument("action", choices=["research", "start", "advance", "status"])
     p.add_argument("--capital", type=float, default=1000.0)
     p.add_argument("--tax-reserve", type=float, default=0.312)
