@@ -139,6 +139,37 @@ def build_context(root: Path) -> str:
     from forecasting.timing.study import LABELS
 
     parts = [GLOSSARY]
+    import json
+
+    paper_parts = []
+    for name in ("research", "recent", "stress", "overhead"):
+        path = root / "results" / "paper" / name / "summary.json"
+        if not path.exists():
+            continue
+        p = json.loads(path.read_text())
+        paper_parts.append(
+            f"Scenario {name}: {p['mode']}; {p['start']} to {p['end']}. "
+            f"Assumptions: {json.dumps(p['assumptions']['config'])}"
+        )
+        for rule, m in p["strategies"].items():
+            paper_parts.append(
+                f"{rule}: {m['sessions']} sessions; end equity INR {m['final_equity']:.2f}; "
+                f"net profit INR {m['net_pnl']:.2f}; 2% target reached on "
+                f"{m['target_hits']} days; complete account path: {m['complete']}."
+            )
+        if f := p.get("feasibility"):
+            paper_parts.append(
+                f"Perfect-hindsight ceiling: target possible on {f['target_possible_sessions']} "
+                f"of {f['valid_sessions']} valid days. This is NOT a trading strategy or forecast."
+            )
+    if paper_parts:
+        parts.append(
+            "# New INR 1,000 paper experiment: 2% DAILY, not monthly\n"
+            "No real orders. These are historical bar replays, not live fills. "
+            "The 31.2% reserve is a scenario, not actual personal income tax. "
+            "Default daily overhead is zero (excluded); the overhead scenario adds it. "
+            "Neither tested trading rule demonstrates 2% net every day.\n" + "\n".join(paper_parts)
+        )
     readme = (root / "README.md").read_text() if (root / "README.md").exists() else ""
     progress = (root / "PROGRESS.md").read_text() if (root / "PROGRESS.md").exists() else ""
     if section := _section(readme, "## Results on real data", "\n## Layout"):

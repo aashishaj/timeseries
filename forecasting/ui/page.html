@@ -63,8 +63,29 @@
 <body>
 <main>
   <h1>NSE Forecasting</h1>
-  <p class="sub">Runs only on this Mac. Your Zerodha password and keys never leave it.</p>
+  <p class="sub">Runs on this Mac. Credentials are stored locally; Kite authentication and market data use Zerodha.</p>
   <div id="banner" class="banner" role="status"></div>
+
+  <section class="card" aria-labelledby="h-paper">
+    <h2 id="h-paper">₹1,000 paper account · 2% daily target</h2>
+    <p>Whole shares, no borrowing, at most one round trip per day. This simulates trades;
+      it does not place orders. A target is a measurement, not a promised return.</p>
+    <p class="muted">Completed minute candles are replayed after the session. The forward
+      account fixes its rules before its first day. Historical results are exploratory.</p>
+    <div class="row">
+      <button class="secondary" data-paper="research">Run historical research</button>
+      <button data-paper="start" id="paper-start">Start forward account</button>
+      <button class="secondary" data-paper="download">Download completed sessions</button>
+      <button class="secondary" data-paper="advance">Record paper sessions</button>
+    </div>
+    <p id="paper-error" role="status" class="muted"></p>
+    <div id="paper-forward">Loading paper account…</div>
+    <div id="paper-research"></div>
+    <p class="muted">Net includes simulated trading charges and adverse slippage. A 31.2%
+      reserve on positive daily profit is a tax scenario, not your actual tax calculation.
+      Daily API/AMC overhead is excluded in the default account; the overhead scenario
+      shows its impact. Configure these assumptions with the paper CLI before activation.</p>
+  </section>
 
   <section class="card" aria-labelledby="h-login">
     <h2 id="h-login"><span class="step">1</span>Log in to Kite</h2>
@@ -189,7 +210,7 @@ function render(s) {
     log.textContent = j.lines.join("\n") || "Starting…";
     if (atBottom) log.scrollTop = log.scrollHeight;
   }
-  if (wasRunning && !running) refreshAsk();  // e.g. a model download just finished
+  if (wasRunning && !running) { refreshAsk(); loadPaper(); }
   wasRunning = running;
   clearTimeout(timer);
   timer = setTimeout(refresh, running ? 1500 : 10000);
@@ -216,6 +237,59 @@ $("btn-daily").onclick = async () => {
 };
 
 function pct(x, digits) { return (x * 100).toFixed(digits === undefined ? 1 : digits) + "%"; }
+function rupees(x) { return "₹" + Number(x).toFixed(2); }
+function paperTable(strategies) {
+  return "<div class='table-wrap'><table><thead><tr><th>Rule</th><th>Sessions</th>" +
+    "<th>End equity</th><th>Net P&amp;L</th><th>2% hit days</th><th>Largest fall</th></tr></thead><tbody>" +
+    Object.entries(strategies).map(([name, m]) => "<tr><td>" + esc(name) + "</td><td>" + m.sessions +
+      (m.complete === false ? " / " + m.expected_sessions + " · incomplete" : "") + "</td><td>" +
+      rupees(m.final_equity) + "</td><td>" + rupees(m.net_pnl) + "</td><td>" + m.target_hits +
+      " / " + m.sessions + "</td><td>" + pct(m.max_drawdown || 0) + "</td></tr>").join("") +
+    "</tbody></table></div>";
+}
+async function loadPaper() {
+  try {
+    const p = await (await fetch("/api/paper")).json();
+    const f = p.forward;
+    $("paper-start").disabled = f.available;
+    if (!f.available) {
+      $("paper-forward").textContent = "No forward account yet. Starting it records today's rules; past sessions cannot be added.";
+    } else {
+      let html = "<h3>Forward account</h3><p>" + esc(f.summary.status) + " · registered " +
+        esc(f.meta.activated_at) + ".</p>";
+      if (!f.code_matches) html += "<p class='chip bad'>Engine changed: this account cannot advance.</p>";
+      html += paperTable({[f.meta.strategy]: f.summary});
+      html += "<p class='muted'>" + f.summary.sessions + " completed sessions. " +
+        "Rules: " + esc(f.meta.strategy) + "; income-tax reserve " + pct(f.meta.config.tax_reserve_rate) +
+        "; daily overhead " + rupees(f.meta.config.daily_overhead) + "; slippage " +
+        f.meta.config.slippage_bps + " bps each side.</p>";
+      if (f.recent_orders.length) {
+        html += "<details><summary>Recent simulated orders</summary><pre>" +
+          esc(JSON.stringify(f.recent_orders, null, 2)) + "</pre></details>";
+      }
+      $("paper-forward").innerHTML = html;
+    }
+    $("paper-research").innerHTML = Object.entries(p.research).map(([name, r]) =>
+      "<details><summary>Historical " + esc(name) + " · " + esc(r.start) + " to " + esc(r.end) +
+      "</summary><p>" + esc(r.mode) + "</p>" + paperTable(r.strategies) +
+      "<p>Tax reserve " + pct(r.assumptions.config.tax_reserve_rate) + "; daily overhead " +
+      rupees(r.assumptions.config.daily_overhead) + "; slippage " + r.assumptions.config.slippage_bps +
+      " bps each side.</p>" + (r.feasibility ? "<p><strong>Perfect-hindsight diagnostic:</strong> " +
+      r.feasibility.target_possible_sessions + " of " + r.feasibility.valid_sessions +
+      " valid sessions had a single trade capable of reaching 2% net under this model, even with future prices known. " +
+      "This is an optimistic ceiling, not a trading strategy.</p>" : "") +
+      (r.issues.length ? "<p class='chip warn'>Stopped on a data or execution issue.</p><pre>" +
+      esc(JSON.stringify(r.issues, null, 2)) + "</pre>" : "") + "</details>").join("");
+  } catch (e) { $("paper-error").textContent = "Could not load paper account: " + e.message; }
+}
+document.querySelectorAll("button[data-paper]").forEach(b => b.onclick = async () => {
+  try {
+    await post("/api/paper", {action: b.dataset.paper});
+    $("paper-error").textContent = "Started. Progress and errors appear under Activity.";
+    refresh(); loadPaper();
+  } catch (e) { $("paper-error").textContent = e.message; }
+});
+loadPaper();
 function studyTable(part, title) {
   const rows = part.rules.map(r => "<tr><td>" + esc(r.rule) + "</td><td class='num'>" + pct(r.yearly_return) +
     "</td><td class='num'>" + pct(r.largest_fall, 0) + "</td><td class='num'>" + pct(r.months_2pct, 0) +

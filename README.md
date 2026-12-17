@@ -1,5 +1,20 @@
 # NSE intraday forecasting
 
+## ₹1,000 paper account: testing a 2% daily target
+
+The local app now includes a cash-only paper experiment, with whole shares,
+next-minute simulated fills, itemized fees, slippage and a configurable income-tax
+reserve. It compares fixed rules on historical data and keeps a separate SQLite
+ledger whose rules are frozen before future sessions. No real orders are sent.
+
+Start with `uv run forecasting paper research` or open `uv run forecasting ui`.
+Read [PAPER_TRADING.md](PAPER_TRADING.md) for the exact rules, costs, data limitations,
+forward workflow and CLI. Historical results are exploratory; no profitable
+2%-every-day strategy has been established. Daily API/AMC overhead is excluded
+by default and shown in a separate cost scenario.
+
+## Volatility forecasting research
+
 Compare time series forecasting approaches on NSE candle data, using walk-forward
 backtests and leakage-tested features. Every model is scored against a naive baseline.
 
@@ -284,3 +299,9 @@ produces no forecasts.
 The same lint checks run before every commit once the hook is on
 (`git config core.hooksPath .githooks`, once per clone). It stops a commit that the
 online build would reject for formatting; `uv run ruff format .` fixes most of those.
+
+### Live shadow forecast pilot
+
+See [LIVE_SHADOW.md](LIVE_SHADOW.md) for the morning login, double-click launcher,
+frozen forecast ledger and delayed scoring. This records LightGBM/EWMA volatility
+forecasts with a five-minute lead and sends no orders.

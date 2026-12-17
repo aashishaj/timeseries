@@ -36,9 +36,16 @@ class SeasonalEWMA(ForecastModel):
     """
 
     def __init__(
-        self, name: str = "ewma", halflife_sessions: float = 1.0, pooled_seasonality: bool = True
+        self,
+        name: str = "ewma",
+        halflife_sessions: float = 1.0,
+        pooled_seasonality: bool = True,
+        gap_bars: int = 0,
     ) -> None:
         super().__init__(name)
+        if isinstance(gap_bars, bool) or not isinstance(gap_bars, int) or gap_bars < 0:
+            raise ValueError("gap_bars must be a non-negative integer")
+        self.gap_bars = gap_bars
         self.halflife_sessions = halflife_sessions
         self.pooled_seasonality = pooled_seasonality
 
@@ -76,7 +83,7 @@ class SeasonalEWMA(ForecastModel):
     def predict(self, history_df: pd.DataFrame, horizon: int) -> pd.DataFrame:
         b = bars_per_session(history_df)
         k = (len(history_df) // n_symbols(history_df)) % b
-        yhat = self._level(history_df) * _window_profile(self.profile_, k, horizon)
+        yhat = self._level(history_df) * _window_profile(self.profile_, k + self.gap_bars, horizon)
         return self.forecast_frame(history_df, yhat)
 
 

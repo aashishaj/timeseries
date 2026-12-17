@@ -23,6 +23,8 @@ Metadata lives in ``DataFrame.attrs`` (preserved by pandas slicing):
 
 from __future__ import annotations
 
+from numbers import Integral
+
 import numpy as np
 import pandas as pd
 
@@ -93,16 +95,39 @@ def validate_panel(df: pd.DataFrame) -> None:
         raise PanelError(f"panel missing columns {missing_cols}")
     symbols = panel_symbols(df)
     s, b = len(symbols), bars_per_session(df)
+    if not symbols or len(set(symbols)) != s:
+        raise PanelError("symbols must be nonempty and unique")
+    minutes = df.attrs.get("bar_minutes")
+    for name, value in (
+        ("bars_per_session", df.attrs["bars_per_session"]),
+        ("bar_minutes", minutes),
+    ):
+        if isinstance(value, bool) or not isinstance(value, Integral) or value <= 0:
+            raise PanelError(f"{name} must be a positive integer")
     if len(df) == 0 or len(df) % (s * b):
         raise PanelError(f"{len(df)} rows is not a whole number of sessions x {s} symbols x {b}")
     sym = df["symbol"].to_numpy().reshape(-1, s)
     if not (sym == np.asarray(symbols, dtype=object)).all():
         raise PanelError("symbol column does not repeat attrs['symbols'] in order")
+    for column in ("ts", "bar_end"):
+        if not isinstance(df[column].dtype, pd.DatetimeTZDtype) or df[column].isna().any():
+            raise PanelError(f"{column} must contain timezone-aware timestamps without NaT")
+    if not (df["bar_end"] == df["ts"] + pd.Timedelta(minutes=int(minutes))).all():
+        raise PanelError("bar_end must equal ts plus bar_minutes")
+    if not (df["session"] == df["ts"].dt.tz_convert("Asia/Kolkata").dt.date).all():
+        raise PanelError("session must match the timestamp's trading date in Asia/Kolkata")
     ts = df["ts"].to_numpy(dtype="datetime64[ns]").view("int64").reshape(-1, s)
     if not (ts == ts[:, :1]).all():
         raise PanelError("rows of one time step have different timestamps")
     if not (np.diff(ts[:, 0]) > 0).all():
         raise PanelError("timestamps are not strictly increasing across bars")
-    slot = df["slot"].to_numpy().reshape(-1, s)[:, 0]
-    if not (slot == np.tile(np.arange(b), len(slot) // b)).all():
+    slot = df["slot"].to_numpy().reshape(-1, s)
+    if not (slot == np.tile(np.arange(b), len(slot) // b)[:, None]).all():
         raise PanelError("slots are not 0..bars_per_session-1 for every session")
+    sessions = df["session"].to_numpy().reshape(-1, b * s)
+    if not (sessions == sessions[:, :1]).all() or len(set(sessions[:, 0])) != len(sessions):
+        raise PanelError("each session must occupy exactly one complete block of bars")
+    steps = ts[:, 0].reshape(-1, b)
+    expected = np.arange(b) * int(minutes) * 60 * 1_000_000_000
+    if not (steps - steps[:, :1] == expected).all():
+        raise PanelError("timestamps must form a regular bar grid within each session")

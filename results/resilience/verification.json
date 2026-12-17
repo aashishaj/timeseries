@@ -1,0 +1,31 @@
+{
+  "git": "3ad49d190bff840484b121a25598ffbd50e4e988",
+  "note": "Uncommitted working tree. Before = original 40 new stress cases; after = expanded stress plus focused suites. No real account or live orders used.",
+  "test_results": {
+    "before": {
+      "tests": "40",
+      "failures": "18",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "after": {
+      "tests": "87",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    "full-suite": {
+      "tests": "302",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  },
+  "source_sha256": {
+    "forecasting/backtest/engine.py": "24af61e3f6516d352d0082633869d1a3cf39102339bd180cbd8f04debc703b9d",
+    "forecasting/backtest/evaluate.py": "4d649a46f3ae50be03b893d7bf9d2eebaf45fa326d10c1fef2bc8bb0bca9b326",
+    "forecasting/data/panel.py": "ba86fd5f1f0b1c4ecb4731d52264f7f65ccb1164e4821a1a05550d8bc383685b",
+    "forecasting/tests/test_resilience.py": "9e1220b78cf8bcbddca8bd939aaabe524e91ae2cce02c64310f3883b0792649e"
+  },
+  "existing_forecast_scores": "QLIKE, MSE, n_obs, excluded_obs and DM_p unchanged for all six saved rv_features models (tolerance 1e-12)."
+}

@@ -1,0 +1,27 @@
+{
+  "git": "3ad49d190bff840484b121a25598ffbd50e4e988",
+  "note": "Working tree includes uncommitted changes; file hashes identify experiment sources. Development exploration only; no model promotion.",
+  "source_sha256": {
+    "forecasting/models/ml.py": "4cb549f731190e48000640e701e9a0097afe853c850c4b76a19d8c91cb747da9",
+    "forecasting/features/indicators.py": "23a2eedfde0070ae7924873e6fe8c23084142ceb903558bf50a0baa1f3d55fd3",
+    "forecasting/configs/rv_features.yaml": "443ac84cd3beb32ea45354fc3ef86d06496553fac5f9cf32aee9e4a66fbc7d2c",
+    "forecasting/configs/data.yaml": "ce2e7ae8e790684bbcd82d679e759fa3271132d999ac0d860aac52dbe63400a7",
+    "forecasting/configs/nse_calendar.yaml": "ef7570cd50e05965612f7eb6fa6ee9b53eb0a0d83fc9c837b30a3d4169f12db7",
+    "forecasting/configs/symbols.yaml": "44d105ae1c0eb0cadd791f7b733252d5be01431b3c39efde1f14f24a16be5185",
+    "forecasting/backtest/engine.py": "c5672d4db30b483e567a86a0e1d34bd2bd370aa347d5e8a7ec9d57f8bf06f5d7",
+    "forecasting/backtest/evaluate.py": "d1ab8e92c44bd6c3ab118529e91dd97a6c73c66b0be86ffc34e2e2215723521a",
+    "forecasting/backtest/ablation.py": "a6255014c00e12d956822e528af98f624dfe09a8f38ce3739e39b95af2cebdde",
+    "forecasting/tests/test_ml.py": "18a3bf22cd9ddd9ce7331eff388336e287a6bf57736bd898b415d152e28a5414"
+  },
+  "command": ".venv/bin/python -m forecasting.cli backtest --config forecasting/configs/rv_features.yaml --data-root data/kite --out results/rv_features --leaderboard results/rv_features/leaderboard.csv",
+  "data_files": 2490,
+  "data_sha256": "dc37ad54cc4d26c2ef7eb727514ffaf359a1cf5b2386131502babddbe899c29d",
+  "packages": {
+    "lightgbm": "4.7.0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "pyarrow": "26.0.1"
+  },
+  "validation": "259 tests passed; repository-wide ruff lint and format checks passed.",
+  "forecast_sha256": "7a3a075c975add2487c06d88f9acc441496a2e0fcca0ba0dac6397af1717323c"
+}

@@ -24,7 +24,7 @@ import pandas as pd
 
 from forecasting.backtest.targets import realized_variance
 from forecasting.data.panel import bars_per_session, n_symbols, panel_symbols, tail_matrix
-from forecasting.features.indicators import indicator_matrices
+from forecasting.features.indicators import indicator_matrices, rolling_mean
 from forecasting.models.base import ForecastModel
 from forecasting.models.common import seasonal_profile
 
@@ -52,6 +52,9 @@ FEATURES = [
     "today_so_far",
 ]
 
+MARKET_FEATURES = ["market_rv_6", "market_rv_36"]
+SEMIVARIANCE_FEATURES = [f"{side}_rv_{window}" for window in (6, 36) for side in ("up", "down")]
+
 
 class LightGBMRV(ForecastModel):
     def __init__(
@@ -69,8 +72,14 @@ class LightGBMRV(ForecastModel):
         pooled_seasonality: bool = True,
         min_train_rows: int = 200,
         seed: int = 0,
+        market_features: bool = False,
+        semivariance_features: bool = False,
+        gap_bars: int = 0,
     ) -> None:
         super().__init__(name)
+        if isinstance(gap_bars, bool) or not isinstance(gap_bars, int) or gap_bars < 0:
+            raise ValueError("gap_bars must be a non-negative integer")
+        self.gap_bars = gap_bars
         self.min_train_rows = min_train_rows
         self.n_estimators = n_estimators
         self.learning_rate = learning_rate
@@ -83,6 +92,16 @@ class LightGBMRV(ForecastModel):
         self.tail_sessions = tail_sessions
         self.pooled_seasonality = pooled_seasonality
         self.seed = seed
+        self.market_features = market_features
+        self.semivariance_features = semivariance_features
+
+    @property
+    def feature_names(self) -> list[str]:
+        return (
+            FEATURES
+            + (MARKET_FEATURES if self.market_features else [])
+            + (SEMIVARIANCE_FEATURES if self.semivariance_features else [])
+        )
 
     # ------------------------------------------------------------------ features
     def _design(
@@ -103,7 +122,9 @@ class LightGBMRV(ForecastModel):
         k = positions % b
         share = self.profile_ / b  # fraction of a day's variance per slot, (B, S)
         table = np.stack([share[(kk + np.arange(horizon)) % b].sum(axis=0) for kk in range(b)])
-        window = table[k]  # (n, S): share of a day covered by each target window
+        window = table[
+            (k + self.gap_bars) % b
+        ]  # (n, S): share of a day covered by each target window
         # Anchor per-bar variance: last 5 sessions, else last session, else last 75 bars.
         bar_var = np.full((len(positions), s), np.nan)
         for name, n in (("rv_75", 75.0), ("rv_prev_session", b), ("rv_prev_5_sessions", b)):
@@ -149,10 +170,29 @@ class LightGBMRV(ForecastModel):
                 "rel_volume_6": mats["rel_volume_6"][last],
                 "today_so_far": so_far,
             }
+            if self.market_features:
+                # Equal-weight mean of each stock's normalized variance, NOT
+                # variance of an index return. Require >=80% of the fixed universe.
+                for w in (6, 36):
+                    ratio = mats[f"rv_{w}"][last] / (w * bar_var)
+                    valid = np.isfinite(ratio) & (ratio >= 0)
+                    count = valid.sum(axis=1, keepdims=True)
+                    mean = np.where(valid, ratio, 0.0).sum(axis=1, keepdims=True) / count
+                    market = np.where(count >= np.ceil(0.8 * s), np.log1p(mean), np.nan)
+                    cols[f"market_rv_{w}"] = np.repeat(market, s, axis=1)
+            if self.semivariance_features:
+                ret = mats["ret_last"]
+                observed_returns = np.isfinite(ret) & np.isfinite(ret2)
+                for side, mask in (("up", ret > 0), ("down", ret < 0)):
+                    signed = np.where(observed_returns, np.where(mask, ret2, 0.0), np.nan)
+                    for w in (6, 36):
+                        variance = rolling_mean(signed, w)[last]
+                        # log1p preserves a real zero (no moves in this direction).
+                        cols[f"{side}_rv_{w}"] = np.log1p(np.maximum(variance, 0) / bar_var)
             log_anchor = np.log(anchor)
-        x = np.stack([cols[f] for f in FEATURES], axis=-1)  # (n, S, F)
+        x = np.stack([cols[f] for f in self.feature_names], axis=-1)  # (n, S, F)
         x = np.where(np.isfinite(x), x, np.nan)
-        return x.reshape(-1, len(FEATURES)), log_anchor.reshape(-1)
+        return x.reshape(-1, len(self.feature_names)), log_anchor.reshape(-1)
 
     @staticmethod
     def _weekday_of_origin(sessions: np.ndarray, k: np.ndarray) -> np.ndarray:
@@ -178,11 +218,13 @@ class LightGBMRV(ForecastModel):
         n_bars = len(train) // s
         mats = indicator_matrices(train)
         ret2 = tail_matrix(train, "ret2", n_bars)
-        slots = np.array([0]) if horizon == b else np.arange(0, b - horizon + 1, self.train_stride)
+        if horizon + self.gap_bars > b:
+            raise ValueError("horizon plus gap exceeds a session")
+        slots = np.arange(0, b - horizon - self.gap_bars + 1, self.train_stride)
         days = np.arange(1, n_bars // b)  # day 0 has no history at its open
         positions = (days[:, None] * b + slots[None, :]).ravel()
-        positions = positions[positions + horizon <= n_bars]
-        y = realized_variance(ret2, positions, horizon).reshape(-1)
+        positions = positions[positions + self.gap_bars + horizon <= n_bars]
+        y = realized_variance(ret2, positions + self.gap_bars, horizon).reshape(-1)
         sessions = train["session"].to_numpy()[::s][positions - 1]
         weekdays = self._weekday_of_origin(sessions, positions % b)
         x, log_anchor = self._design(mats, ret2, positions, horizon, weekdays)

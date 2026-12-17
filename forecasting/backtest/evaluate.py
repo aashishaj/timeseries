@@ -35,6 +35,23 @@ MIN_COVERAGE = 0.5
 FLOOR_REL = 1e-3
 
 
+def _forecast_tables(f: pd.DataFrame, hname):
+    """Preserve observed keys and reject ambiguous rows before any metric is computed."""
+    key = ["origin_ts", "symbol"]
+    if f.duplicated([*key, "model"]).any():
+        raise ValueError(f"duplicate forecast rows for horizon {hname}")
+    reference = f.drop_duplicates(key).set_index(key)["y"]
+    for model, group in f.groupby("model", sort=False):
+        actual = group.set_index(key)["y"]
+        expected = reference.reindex(actual.index)
+        if not np.isclose(actual, expected, rtol=0, atol=1e-9, equal_nan=True).all():
+            raise ValueError(f"models disagree on targets for horizon {hname}: {model}")
+    return (
+        f.pivot(index=key, columns="model", values="yhat"),
+        f.pivot(index=key, columns="model", values="y"),
+    )
+
+
 def _scored_models(
     yhat: pd.DataFrame, target_ok: pd.Series, baseline: str | None, min_coverage: float, hname
 ) -> tuple[list[str], dict[str, float]]:
@@ -96,9 +113,8 @@ def evaluate(
         models = list(dict.fromkeys(f["model"]))
         if baseline not in models:
             raise ValueError(f"baseline {baseline!r} missing for horizon {hname}")
-        key = ["origin_ts", "symbol"]
-        yhat = f.pivot_table(index=key, columns="model", values="yhat", dropna=False)[models]
-        y_all = f.pivot_table(index=key, columns="model", values="y", dropna=False)
+        yhat, y_all = _forecast_tables(f, hname)
+        yhat = yhat[models]
         y = y_all[baseline]
         spread = (y_all.max(axis=1) - y_all.min(axis=1)).abs().max()
         if np.isfinite(spread) and spread > 1e-9:
@@ -232,13 +248,12 @@ def plain_accuracy(forecasts: pd.DataFrame, min_coverage: float = MIN_COVERAGE) 
     """
     rows = []
     for hname, f in forecasts.groupby("horizon", sort=False):
-        wide = f.pivot_table(
-            index=["origin_ts", "symbol"], columns="model", values="yhat", dropna=False
-        )[list(dict.fromkeys(f["model"]))]
-        y = f.groupby(["origin_ts", "symbol"])["y"].first().reindex(wide.index)
+        wide, targets = _forecast_tables(f, hname)
+        wide = wide[list(dict.fromkeys(f["model"]))]
+        y = targets.bfill(axis=1).iloc[:, 0]
         target_ok = np.isfinite(y) & (y > 0)
         scored, _ = _scored_models(wide, target_ok, None, min_coverage, hname)
-        ok = target_ok & (wide[scored] > 0).all(axis=1)
+        ok = target_ok & np.isfinite(wide[scored]).all(axis=1) & (wide[scored] > 0).all(axis=1)
         for m in wide.columns:
             if m not in scored:
                 rows.append(

@@ -1,0 +1,26 @@
+# Fixed feature ablation: same hyperparameters, dates and seeds in all four models.
+# Exploratory development only; the previously examined lockbox is excluded.
+name: rv_features
+description: Market context and signed semivariance ablation for 30-minute RV
+symbols: symbols.yaml
+calendar: nse_calendar.yaml
+data: data.yaml
+bar_minutes: 5
+horizons:
+  - {name: 30min, bars: 6, origin: intraday, stride: 1}
+walk_forward:
+  initial_train_sessions: 60
+  test_block_sessions: 5
+  window: expanding
+  holdout_sessions: 40
+baseline: naive
+models:
+  - {name: naive, type: random_walk}
+  - {name: ewma_hl1, type: ewma, params: {halflife_sessions: 1.0}}
+  - {name: lgbm, type: lightgbm}
+  - {name: lgbm_market, type: lightgbm, params: {market_features: true}}
+  - {name: lgbm_signed, type: lightgbm, params: {semivariance_features: true}}
+  - name: lgbm_market_signed
+    type: lightgbm
+    params: {market_features: true, semivariance_features: true}
+output_dir: results/rv_features

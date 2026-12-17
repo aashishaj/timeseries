@@ -431,6 +431,24 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("-v", "--verbose", action="store_true")
     sub = parser.add_subparsers(dest="command", required=True)
 
+    p = sub.add_parser("paper", help="2% daily paper experiment: research, start, advance, status")
+    p.add_argument("action", choices=["research", "start", "advance", "status"])
+    p.add_argument("--capital", type=float, default=1000.0)
+    p.add_argument("--tax-reserve", type=float, default=0.312)
+    p.add_argument("--daily-overhead", type=float, default=0.0)
+    p.add_argument("--slippage-bps", type=float, default=5.0)
+    p.add_argument(
+        "--strategy",
+        choices=["cash", "opening_breakout", "opening_reversion"],
+        default="opening_breakout",
+    )
+    p.add_argument("--data-root", default=None, help="research: data/kite; advance: data/paper")
+    p.add_argument("--out", default="results/paper/research")
+    p.add_argument("--ledger", default="data/paper_account.sqlite")
+    p.add_argument("--start", default=None, help="research date bound only, YYYY-MM-DD")
+    p.add_argument("--end", default=None, help="research date bound only, YYYY-MM-DD")
+    p.set_defaults(func=cmd_paper)
+
     p = sub.add_parser("synth", help="write a synthetic candle export (for tests/demos)")
     p.add_argument("--config", default=DEFAULT_EXPERIMENT)
     p.add_argument("--out", default="data/synthetic")
@@ -575,6 +593,40 @@ def main(argv: list[str] | None = None) -> int:
         datefmt="%H:%M:%S",
     )
     return args.func(args)
+
+
+def cmd_paper(args: argparse.Namespace) -> int:
+    import datetime as dt
+    import json
+
+    from forecasting.paper.engine import PaperConfig
+    from forecasting.paper.workflow import advance_forward, forward_status, research, start_forward
+
+    cfg = PaperConfig(
+        capital=args.capital,
+        tax_reserve_rate=args.tax_reserve,
+        daily_overhead=args.daily_overhead,
+        slippage_bps=args.slippage_bps,
+    )
+    ledger = Path(args.ledger)
+    if args.action == "research":
+        result = research(
+            Path(args.data_root or "data/kite"),
+            Path(args.out),
+            cfg,
+            start=dt.date.fromisoformat(args.start) if args.start else None,
+            end=dt.date.fromisoformat(args.end) if args.end else None,
+        )
+        print(
+            json.dumps({"strategies": result["strategies"], "issues": result["issues"]}, indent=2)
+        )
+    elif args.action == "start":
+        print(json.dumps(start_forward(ledger, cfg, args.strategy), indent=2))
+    elif args.action == "advance":
+        print(json.dumps(advance_forward(ledger, Path(args.data_root or "data/paper")), indent=2))
+    else:
+        print(json.dumps(forward_status(ledger), indent=2))
+    return 0
 
 
 if __name__ == "__main__":

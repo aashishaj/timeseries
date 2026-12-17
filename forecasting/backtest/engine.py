@@ -21,6 +21,7 @@ import dataclasses
 import logging
 import time
 from dataclasses import dataclass
+from numbers import Integral
 from typing import Literal
 
 import numpy as np
@@ -37,6 +38,11 @@ from forecasting.data.panel import (
 from forecasting.models.base import ForecastModel
 
 log = logging.getLogger(__name__)
+
+
+def _integer(name: str, value: int, minimum: int = 1) -> None:
+    if isinstance(value, bool) or not isinstance(value, Integral) or value < minimum:
+        raise ValueError(f"{name} must be an integer >= {minimum}")
 
 
 @dataclass(frozen=True)
@@ -56,6 +62,12 @@ class Horizon:
     origin: Literal["intraday", "session_open"] = "intraday"
     stride: int = 1
     whole_session: bool = False
+
+    def __post_init__(self) -> None:
+        _integer("bars", self.bars)
+        _integer("stride", self.stride)
+        if self.origin not in ("intraday", "session_open"):
+            raise ValueError(f"unknown origin type {self.origin!r}")
 
     def for_session(self, bars_per_session: int) -> Horizon:
         """This horizon on a panel with ``bars_per_session`` bars per session."""
@@ -89,6 +101,19 @@ class WalkForward:
     max_folds: int | None = None
     holdout_sessions: int = 0  # lockbox: final sessions kept out of development runs
 
+    def __post_init__(self) -> None:
+        _integer("initial_train_sessions", self.initial_train_sessions)
+        _integer("test_block_sessions", self.test_block_sessions)
+        _integer("holdout_sessions", self.holdout_sessions, minimum=0)
+        if self.window not in ("expanding", "rolling"):
+            raise ValueError(f"unknown training window {self.window!r}")
+        if self.rolling_train_sessions is not None:
+            _integer("rolling_train_sessions", self.rolling_train_sessions)
+        elif self.window == "rolling":
+            raise ValueError("rolling window needs rolling_train_sessions")
+        if self.max_folds is not None:
+            _integer("max_folds", self.max_folds)
+
 
 @dataclass(frozen=True)
 class Fold:
@@ -99,6 +124,7 @@ class Fold:
 
 
 def make_folds(n_sessions: int, wf: WalkForward) -> list[Fold]:
+    _integer("n_sessions", n_sessions)
     if wf.initial_train_sessions < 1 or wf.test_block_sessions < 1:
         raise ValueError("initial_train_sessions and test_block_sessions must be >= 1")
     if wf.window == "rolling" and not wf.rolling_train_sessions:

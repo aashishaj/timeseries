@@ -258,6 +258,83 @@ class App:
             )
         return {"folder": str(self.daily_dir.relative_to(self.root)), "symbols": rows}
 
+    # -------------------------------------------------------------- paper experiment
+    def paper_status(self) -> dict[str, Any]:
+        from forecasting.paper.workflow import forward_status
+
+        folder = self.root / "results" / "paper"
+        studies = {}
+        for name in ("research", "recent", "stress", "overhead"):
+            path = folder / name / "summary.json"
+            if path.exists():
+                studies[name] = json.loads(path.read_text())
+        return {
+            "forward": forward_status(self.root / "data" / "paper_account.sqlite"),
+            "research": studies,
+        }
+
+    def paper_action(self, action: str) -> None:
+        from forecasting.paper.engine import PaperConfig
+        from forecasting.paper.workflow import (
+            advance_forward,
+            forward_status,
+            now_ist,
+            research,
+            start_forward,
+        )
+
+        ledger = self.root / "data" / "paper_account.sqlite"
+        data = self.root / "data" / "paper"
+        if action == "start":
+
+            def start():
+                start_forward(ledger, PaperConfig())
+                return "Forward account registered. First eligible session is after today."
+
+            self.start_job("Start forward paper account", start)
+        elif action == "advance":
+            self.start_job(
+                "Record completed paper sessions", lambda: advance_forward(ledger, data)["message"]
+            )
+        elif action == "research":
+
+            def run():
+                research(
+                    self.root / "data" / "kite",
+                    self.root / "results" / "paper" / "research",
+                    PaperConfig(),
+                )
+                return "Historical replay saved. Read data issues and cost assumptions."
+
+            self.start_job("Historical paper research", run)
+        elif action == "download":
+            if not self.token_fresh():
+                raise UserError(
+                    "Log in to Kite first; downloading uses your existing data subscription."
+                )
+            state = forward_status(ledger)
+            if not state["available"]:
+                raise UserError("Start the forward paper account first.")
+            if not state["code_matches"]:
+                raise UserError("The registered paper engine changed. Create a new experiment.")
+            start = dt.date.fromisoformat(state["meta"]["start_after"]) + dt.timedelta(days=1)
+            now = now_ist()
+            end = now.date() if now.hour >= 16 else now.date() - dt.timedelta(days=1)
+            if end < start:
+                raise UserError(
+                    "No completed session since activation. Try after 16:00 IST on a trading day."
+                )
+
+            def download():
+                kite = self.kite_factory(self._read(self.key_file))
+                kite.set_access_token(self._read(self.token_file))
+                counts = kb.backfill(kite, state["meta"]["symbols"], start, end, data)
+                return f"Downloaded {sum(counts.values())} symbol-days. Record sessions next."
+
+            self.start_job("Download completed paper candles", download)
+        else:
+            raise UserError("Unknown paper action.")
+
     # ------------------------------------------------------------------ Kite login
     def save_credentials(self, api_key: str, api_secret: str) -> None:
         if api_key.strip():
@@ -413,6 +490,8 @@ def make_handler(app: App, port: int) -> type[BaseHTTPRequestHandler]:
                 return self._json(HTTPStatus.OK, app.study())
             if url.path == "/api/explainer":
                 return self._json(HTTPStatus.OK, app.explainer_status())
+            if url.path == "/api/paper":
+                return self._json(HTTPStatus.OK, app.paper_status())
             if url.path == "/callback":
                 try:
                     app.finish_login(parse_qs(url.query))
@@ -433,6 +512,9 @@ def make_handler(app: App, port: int) -> type[BaseHTTPRequestHandler]:
             path = urlparse(self.path).path
             try:
                 body = self._body()
+                if path == "/api/paper":
+                    app.paper_action(str(body.get("action", "")))
+                    return self._json(HTTPStatus.OK, {"ok": True})
                 if path == "/api/credentials":
                     app.save_credentials(body.get("api_key", ""), body.get("api_secret", ""))
                     return self._json(HTTPStatus.OK, {"ok": True})

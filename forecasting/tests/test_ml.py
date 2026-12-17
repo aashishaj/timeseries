@@ -8,6 +8,12 @@ from forecasting.models.ml import FEATURES
 from forecasting.tests.conftest import make_toy_panel
 
 B = 6
+FEATURE_GROUPS = [
+    {},
+    {"market_features": True},
+    {"semivariance_features": True},
+    {"market_features": True, "semivariance_features": True},
+]
 
 
 @pytest.fixture(scope="module")
@@ -16,10 +22,11 @@ def panel():
 
 
 @pytest.mark.parametrize("bars", [32 * B, 32 * B + 3, 33 * B + 1])
-def test_prediction_features_match_training_features(panel, bars):
+@pytest.mark.parametrize("features", FEATURE_GROUPS)
+def test_prediction_features_match_training_features(panel, bars, features):
     """The feature row built at forecast time from a recent tail must equal the row the
     training path builds for the same origin from the full history."""
-    model = LightGBMRV(tail_sessions=24).fit(panel.iloc[: 30 * B * 2])
+    model = LightGBMRV(tail_sessions=24, **features).fit(panel.iloc[: 30 * B * 2])
     x_pred, a_pred = model._predict_design(panel.iloc[: bars * 2], 2)
     hist = panel.iloc[: bars * 2]
     mats = indicator_matrices(hist)
@@ -29,7 +36,7 @@ def test_prediction_features_match_training_features(panel, bars):
     x_full, a_full = model._design(mats, ret2, np.array([bars]), 2, weekdays)
     np.testing.assert_allclose(x_pred, x_full, rtol=1e-9, equal_nan=True)
     np.testing.assert_allclose(a_pred, a_full, rtol=1e-12)
-    assert x_pred.shape == (2, len(FEATURES))
+    assert x_pred.shape == (2, len(model.feature_names))
 
 
 def test_trains_once_per_horizon_and_forecasts_positive(panel):
@@ -51,14 +58,15 @@ def test_weekday_of_origin_uses_next_business_day_at_the_open():
 
 
 @pytest.mark.parametrize("horizon_bars", [2, B])
-def test_lightgbm_ignores_the_future(horizon_bars):
+@pytest.mark.parametrize("features", FEATURE_GROUPS)
+def test_lightgbm_ignores_the_future(horizon_bars, features):
     """Future poisoning on a panel big enough for real (non-NaN) forecasts."""
     from forecasting.backtest.engine import Horizon, WalkForward, run_walk_forward
 
     panel = make_toy_panel(n_sessions=40, seed=9)
     h = Horizon("h", horizon_bars, "intraday" if horizon_bars < B else "session_open")
     wf = WalkForward(initial_train_sessions=26, test_block_sessions=4)
-    model = LightGBMRV(n_estimators=20, min_child_samples=5, min_train_rows=20)
+    model = LightGBMRV(n_estimators=20, min_child_samples=5, min_train_rows=20, **features)
     cut = panel["ts"].iloc[33 * B * 2]
     poisoned = panel.copy()
     future = (poisoned["ts"] >= cut).to_numpy()
@@ -72,3 +80,33 @@ def test_lightgbm_ignores_the_future(horizon_bars):
     assert np.isfinite(a.loc[past, "yhat"]).all()  # real forecasts, not a trivial pass
     np.testing.assert_array_equal(a.loc[past, "yhat"], b.loc[past, "yhat"])
     assert not np.allclose(a.loc[~past, "yhat"], b.loc[~past, "yhat"], equal_nan=True)
+
+
+def test_signed_variance_arithmetic_and_missing_market_coverage():
+    panel = make_toy_panel(n_sessions=40)
+    # Two assets with opposite returns but equal variance: signed features must
+    # separate them, while the common market feature must be identical.
+    panel["ret"] = np.tile([2.0, -2.0], len(panel) // 2)
+    panel["ret2"] = panel["ret"] ** 2
+    model = LightGBMRV(market_features=True, semivariance_features=True).fit(panel)
+    x, _ = model._predict_design(panel, 2)
+    col = {name: x[:, i] for i, name in enumerate(model.feature_names)}
+    np.testing.assert_allclose(col["market_rv_6"], np.log(2))
+    np.testing.assert_allclose(col["up_rv_6"], [np.log(2), 0])
+    np.testing.assert_allclose(col["down_rv_6"], [0, np.log(2)])
+    np.testing.assert_allclose(col["up_rv_36"], [np.log(2), 0])
+
+    missing = panel.copy()
+    missing.loc[missing["symbol"] == "BBB", ["ret", "ret2"]] = np.nan
+    x, _ = model._predict_design(missing, 2)
+    assert np.isnan(x[:, model.feature_names.index("market_rv_6")]).all()
+    assert np.isnan(x[1, model.feature_names.index("down_rv_6")])
+
+
+def test_optional_features_preserve_original_design(panel):
+    base = LightGBMRV().fit(panel)
+    extended = LightGBMRV(market_features=True, semivariance_features=True).fit(panel)
+    x_base, a_base = base._predict_design(panel, 2)
+    x_extended, a_extended = extended._predict_design(panel, 2)
+    np.testing.assert_array_equal(x_base, x_extended[:, : len(FEATURES)])
+    np.testing.assert_array_equal(a_base, a_extended)

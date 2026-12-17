@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="18" skipped="0" tests="40" time="0.288" timestamp="2026-12-13T23:01:56.997074+05:30" hostname="Salts-MacBook-Pro.local"><testcase classname="forecasting.tests.test_resilience" name="test_reject_invalid_walk_forward_configuration[kwargs0]" time="0.000"><failure message="Failed: DID NOT RAISE ValueError">kwargs = {'window': 'rollling'}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"window": "rollling"},
+            {"window": "rolling", "rolling_train_sessions": -3},
+            {"holdout_sessions": -1},
+            {"max_folds": 0},
+            {"max_folds": -1},
+            {"initial_train_sessions": 2.5},
+            {"initial_train_sessions": True},
+            {"test_block_sessions": 1.5},
+        ],
+    )
+    def test_reject_invalid_walk_forward_configuration(kwargs):
+&gt;       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+forecasting/tests/test_resilience.py:30: Failed</failure></testcase><testcase classname="forecasting.tests.test_resilience" name="test_reject_invalid_walk_forward_configuration[kwargs1]" time="0.000"><failure message="Failed: DID NOT RAISE ValueError">kwargs = {'window': 'rolling', 'rolling_train_sessions': -3}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"window": "rollling"},
+            {"window": "rolling", "rolling_train_sessions": -3},
+            {"holdout_sessions": -1},
+            {"max_folds": 0},
+            {"max_folds": -1},
+            {"initial_train_sessions": 2.5},
+            {"initial_train_sessions": True},
+            {"test_block_sessions": 1.5},
+        ],
+    )
+    def test_reject_invalid_walk_forward_configuration(kwargs):
+&gt;       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+forecasting/tests/test_resilience.py:30: Failed</failure></testcase><testcase classname="forecasting.tests.test_resilience" name="test_reject_invalid_walk_forward_configuration[kwargs2]" time="0.000"><failure message="Failed: DID NOT RAISE ValueError">kwargs = {'holdout_sessions': -1}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"window": "rollling"},
+            {"window": "rolling", "rolling_train_sessions": -3},
+            {"holdout_sessions": -1},
+            {"max_folds": 0},
+            {"max_folds": -1},
+            {"initial_train_sessions": 2.5},
+            {"initial_train_sessions": True},
+            {"test_block_sessions": 1.5},
+        ],
+    )
+    def test_reject_invalid_walk_forward_configuration(kwargs):
+&gt;       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+forecasting/tests/test_resilience.py:30: Failed</failure></testcase><testcase classname="forecasting.tests.test_resilience" name="test_reject_invalid_walk_forward_configuration[kwargs3]" time="0.000" /><testcase classname="forecasting.tests.test_resilience" name="test_reject_invalid_walk_forward_configuration[kwargs4]" time="0.000" /><testcase classname="forecasting.tests.test_resilience" name="test_reject_invalid_walk_forward_configuration[kwargs5]" time="0.000"><failure message="Failed: DID NOT RAISE ValueError">kwargs = {'initial_train_sessions': 2.5}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"window": "rollling"},
+            {"window": "rolling", "rolling_train_sessions": -3},
+            {"holdout_sessions": -1},
+            {"max_folds": 0},
+            {"max_folds": -1},
+            {"initial_train_sessions": 2.5},
+            {"initial_train_sessions": True},
+            {"test_block_sessions": 1.5},
+        ],
+    )
+    def test_reject_invalid_walk_forward_configuration(kwargs):
+&gt;       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+forecasting/tests/test_resilience.py:30: Failed</failure></testcase><testcase classname="forecasting.tests.test_resilience" name="test_reject_invalid_walk_forward_configuration[kwargs6]" time="0.000"><failure message="Failed: DID NOT RAISE ValueError">kwargs = {'initial_train_sessions': True}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"window": "rollling"},
+            {"window": "rolling", "rolling_train_sessions": -3},
+            {"holdout_sessions": -1},
+            {"max_folds": 0},
+            {"max_folds": -1},
+            {"initial_train_sessions": 2.5},
+            {"initial_train_sessions": True},
+            {"test_block_sessions": 1.5},
+        ],
+    )
+    def test_reject_invalid_walk_forward_configuration(kwargs):
+&gt;       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+forecasting/tests/test_resilience.py:30: Failed</failure></testcase><testcase classname="forecasting.tests.test_resilience" name="test_reject_invalid_walk_forward_configuration[kwargs7]" time="0.000"><failure message="Failed: DID NOT RAISE ValueError">kwargs = {'test_block_sessions': 1.5}
+
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            {"window": "rollling"},
+            {"window": "rolling", "rolling_train_sessions": -3},
+            {"holdout_sessions": -1},
+            {"max_folds": 0},
+            {"max_folds": -1},
+            {"initial_train_sessions": 2.5},
+            {"initial_train_sessions": True},
+            {"test_block_sessions": 1.5},
+        ],
+    )
+    def test_reject_invalid_walk_forward_configuration(kwargs):
+&gt;       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+forecasting/tests/test_resilience.py:30: Failed</failure></testcase><testcase classname="forecasting.tests.test_resilience" name="test_reject_invalid_horizon_configuration[kwargs0]" time="0.000"><failure message="Failed: DID NOT RAISE ValueError">kwargs = {'stride': -1}
+
+    @pytest.mark.parametrize("kwargs", [{"stride": -1}, {"stride": 0}, {"bars": 1.5}])
+    def test_reject_invalid_horizon_configuration(kwargs):
+&gt;       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+forecasting/tests/test_resilience.py:36: Failed</failure></testcase><testcase classname="forecasting.tests.test_resilience" name="test_reject_invalid_horizon_configuration[kwargs1]" time="0.000"><failure message="ZeroDivisionError: division by zero">kwargs = {'stride': 0}
+
+    @pytest.mark.parametrize("kwargs", [{"stride": -1}, {"stride": 0}, {"bars": 1.5}])
+    def test_reject_invalid_horizon_configuration(kwargs):
+        with pytest.raises(ValueError):
+&gt;           Horizon("stress", **({"bars": 2} | kwargs)).origin_slots(6)
+
+forecasting/tests/test_resilience.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Horizon(name='stress', bars=2, origin='intraday', stride=0, whole_session=False)
+bars_per_session = 6
+
+    def origin_slots(self, bars_per_session: int) -&gt; np.ndarray:
+        if not 1 &lt;= self.bars &lt;= bars_per_session:
+            raise ValueError(f"{self.name}: bars must be in [1, {bars_per_session}]")
+        if self.origin == "session_open":
+            return np.array([0])
+        if self.origin == "intraday":
+&gt;           return np.arange(0, bars_per_session - self.bars + 1, self.stride)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           ZeroDivisionError: division by zero
+
+forecasting/backtest/engine.py:72: ZeroDivisionError</failure></testcase><testcase classname="forecasting.tests.test_resilience" name="test_reject_invalid_horizon_configuration[kwargs2]" time="0.000"><failure message="Failed: DID NOT RAISE ValueError">kwargs = {'bars': 1.5}
+
+    @pytest.mark.parametrize("kwargs", [{"stride": -1}, {"stride": 0}, {"bars": 1.5}])
+    def test_reject_invalid_horizon_configuration(kwargs):
+&gt;       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+forecasting/tests/test_resilience.py:36: Failed</failure></testcase><testcase classname="forecasting.tests.test_resilience" name="test_corrupt_panel_cannot_enter_backtest[delayed_close]" time="0.016"><failure message="Failed: DID NOT RAISE PanelError">fault = 'delayed_close'
+
+    @pytest.mark.parametrize(
+        "fault",
+        ["delayed_close", "naive_time", "wrong_session", "peer_slot", "time_gap", "empty_symbols"],
+    )
+    def test_corrupt_panel_cannot_enter_backtest(fault):
+        p = make_toy_panel()
+        if fault == "delayed_close":
+            p["bar_end"] += pd.Timedelta(days=1)
+        elif fault == "naive_time":
+            p["ts"] = p["ts"].dt.tz_localize(None)
+        elif fault == "wrong_session":
+            p.loc[1, "session"] = p["session"].iloc[-1]
+        elif fault == "peer_slot":
+            p.loc[1, "slot"] = 4
+        elif fault == "time_gap":
+            p.loc[:1, "ts"] -= pd.Timedelta(minutes=1)
+            p.loc[:1, "bar_end"] -= pd.Timedelta(minutes=1)
+        else:
+            p.attrs["symbols"] = ()
+&gt;       with pytest.raises(PanelError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PanelError
+
+forecasting/tests/test_resilience.py:59: Failed</failure></testcase><testcase classname="forecasting.tests.test_resilience" name="test_corrupt_panel_cannot_enter_backtest[naive_time]" time="0.002"><failure message="Failed: DID NOT RAISE PanelError">fault = 'naive_time'
+
+    @pytest.mark.parametrize(
+        "fault",
+        ["delayed_close", "naive_time", "wrong_session", "peer_slot", "time_gap", "empty_symbols"],
+    )
+    def test_corrupt_panel_cannot_enter_backtest(fault):
+        p = make_toy_panel()
+        if fault == "delayed_close":
+            p["bar_end"] += pd.Timedelta(days=1)
+        elif fault == "naive_time":
+            p["ts"] = p["ts"].dt.tz_localize(None)
+        elif fault == "wrong_session":
+            p.loc[1, "session"] = p["session"].iloc[-1]
+        elif fault == "peer_slot":
+            p.loc[1, "slot"] = 4
+        elif fault == "time_gap":
+            p.loc[:1, "ts"] -= pd.Timedelta(minutes=1)
+            p.loc[:1, "bar_end"] -= pd.Timedelta(minutes=1)
+        else:
+            p.attrs["symbols"] = ()
+&gt;       with pytest.raises(PanelError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PanelError
+
+forecasting/tests/test_resilience.py:59: Failed</failure></testcase><testcase classname="forecasting.tests.test_resilience" name="test_corrupt_panel_cannot_enter_backtest[wrong_session]" time="0.002"><failure message="Failed: DID NOT RAISE PanelError">fault = 'wrong_session'
+
+    @pytest.mark.parametrize(
+        "fault",
+        ["delayed_close", "naive_time", "wrong_session", "peer_slot", "time_gap", "empty_symbols"],
+    )
+    def test_corrupt_panel_cannot_enter_backtest(fault):
+        p = make_toy_panel()
+        if fault == "delayed_close":
+            p["bar_end"] += pd.Timedelta(days=1)
+        elif fault == "naive_time":
+            p["ts"] = p["ts"].dt.tz_localize(None)
+        elif fault == "wrong_session":
+            p.loc[1, "session"] = p["session"].iloc[-1]
+        elif fault == "peer_slot":
+            p.loc[1, "slot"] = 4
+        elif fault == "time_gap":
+            p.loc[:1, "ts"] -= pd.Timedelta(minutes=1)
+            p.loc[:1, "bar_end"] -= pd.Timedelta(minutes=1)
+        else:
+            p.attrs["symbols"] = ()
+&gt;       with pytest.raises(PanelError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PanelError
+
+forecasting/tests/test_resilience.py:59: Failed</failure></testcase><testcase classname="forecasting.tests.test_resilience" name="test_corrupt_panel_cannot_enter_backtest[peer_slot]" time="0.002"><failure message="Failed: DID NOT RAISE PanelError">fault = 'peer_slot'
+
+    @pytest.mark.parametrize(
+        "fault",
+        ["delayed_close", "naive_time", "wrong_session", "peer_slot", "time_gap", "empty_symbols"],
+    )
+    def test_corrupt_panel_cannot_enter_backtest(fault):
+        p = make_toy_panel()
+        if fault == "delayed_close":
+            p["bar_end"] += pd.Timedelta(days=1)
+        elif fault == "naive_time":
+            p["ts"] = p["ts"].dt.tz_localize(None)
+        elif fault == "wrong_session":
+            p.loc[1, "session"] = p["session"].iloc[-1]
+        elif fault == "peer_slot":
+            p.loc[1, "slot"] = 4
+        elif fault == "time_gap":
+            p.loc[:1, "ts"] -= pd.Timedelta(minutes=1)
+            p.loc[:1, "bar_end"] -= pd.Timedelta(minutes=1)
+        else:
+            p.attrs["symbols"] = ()
+&gt;       with pytest.raises(PanelError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PanelError
+
+forecasting/tests/test_resilience.py:59: Failed</failure></testcase><testcase classname="forecasting.tests.test_resilience" name="test_corrupt_panel_cannot_enter_backtest[time_gap]" time="0.002"><failure message="Failed: DID NOT RAISE PanelError">fault = 'time_gap'
+
+    @pytest.mark.parametrize(
+        "fault",
+        ["delayed_close", "naive_time", "wrong_session", "peer_slot", "time_gap", "empty_symbols"],
+    )
+    def test_corrupt_panel_cannot_enter_backtest(fault):
+        p = make_toy_panel()
+        if fault == "delayed_close":
+            p["bar_end"] += pd.Timedelta(days=1)
+        elif fault == "naive_time":
+            p["ts"] = p["ts"].dt.tz_localize(None)
+        elif fault == "wrong_session":
+            p.loc[1, "session"] = p["session"].iloc[-1]
+        elif fault == "peer_slot":
+            p.loc[1, "slot"] = 4
+        elif fault == "time_gap":
+            p.loc[:1, "ts"] -= pd.Timedelta(minutes=1)
+            p.loc[:1, "bar_end"] -= pd.Timedelta(minutes=1)
+        else:
+            p.attrs["symbols"] = ()
+&gt;       with pytest.raises(PanelError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE PanelError
+
+forecasting/tests/test_resilience.py:59: Failed</failure></testcase><testcase classname="forecasting.tests.test_resilience" name="test_corrupt_panel_cannot_enter_backtest[empty_symbols]" time="0.001"><failure message="ZeroDivisionError: integer modulo by zero">fault = 'empty_symbols'
+
+    @pytest.mark.parametrize(
+        "fault",
+        ["delayed_close", "naive_time", "wrong_session", "peer_slot", "time_gap", "empty_symbols"],
+    )
+    def test_corrupt_panel_cannot_enter_backtest(fault):
+        p = make_toy_panel()
+        if fault == "delayed_close":
+            p["bar_end"] += pd.Timedelta(days=1)
+        elif fault == "naive_time":
+            p["ts"] = p["ts"].dt.tz_localize(None)
+        elif fault == "wrong_session":
+            p.loc[1, "session"] = p["session"].iloc[-1]
+        elif fault == "peer_slot":
+            p.loc[1, "slot"] = 4
+        elif fault == "time_gap":
+            p.loc[:1, "ts"] -= pd.Timedelta(minutes=1)
+            p.loc[:1, "bar_end"] -= pd.Timedelta(minutes=1)
+        else:
+            p.attrs["symbols"] = ()
+        with pytest.raises(PanelError):
+&gt;           validate_panel(p)
+
+forecasting/tests/test_resilience.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+df =                            ts  ...      ret2
+0   2025-01-06 09:15:00+05:30  ...  0.001020
+1   2025-01-06 09:15:00+05:3...7183
+142 2025-01-21 09:40:00+05:30  ...  0.005512
+143 2025-01-21 09:40:00+05:30  ...  0.005860
+
+[144 rows x 14 columns]
+
+    def validate_panel(df: pd.DataFrame) -&gt; None:
+        """Check the balanced-grid contract. O(n); call once per backtest, not per origin."""
+        missing_cols = [c for c in PANEL_COLUMNS if c not in df.columns]
+        if missing_cols:
+            raise PanelError(f"panel missing columns {missing_cols}")
+        symbols = panel_symbols(df)
+        s, b = len(symbols), bars_per_session(df)
+&gt;       if len(df) == 0 or len(df) % (s * b):
+                           ^^^^^^^^^^^^^^^^^
+E       ZeroDivisionError: integer modulo by zero
+
+forecasting/data/panel.py:96: ZeroDivisionError</failure></testcase><testcase classname="forecasting.tests.test_resilience" name="test_duplicate_forecasts_are_not_silently_averaged" time="0.028"><failure message="Failed: DID NOT RAISE ValueError">def test_duplicate_forecasts_are_not_silently_averaged():
+        f = _forecasts(n=20)
+        duplicate = f.iloc[[0]].copy()
+        duplicate["yhat"] *= 100
+&gt;       with pytest.raises(ValueError, match="duplicate"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+forecasting/tests/test_resilience.py:67: Failed</failure></testcase><testcase classname="forecasting.tests.test_resilience" name="test_target_missingness_must_agree_between_models" time="0.014"><failure message="Failed: DID NOT RAISE ValueError">def test_target_missingness_must_agree_between_models():
+        f = _forecasts(n=20)
+        f.loc[f.index[f["model"] == "good"][0], "y"] = np.nan
+&gt;       with pytest.raises(ValueError, match="disagree"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+forecasting/tests/test_resilience.py:74: Failed</failure></testcase><testcase classname="forecasting.tests.test_resilience" name="test_sparse_forecast_grid_does_not_invent_observations" time="0.014"><failure message="assert np.False_&#10; +  where np.False_ = all()&#10; +    where all = 0    1\n1    1\n2    1\nName: excluded_obs, dtype: int64 == 0.all">def test_sparse_forecast_grid_does_not_invent_observations():
+        f = _forecasts(n=20)
+        # A was not in the universe at origin 0. No model has this observation.
+        keep = ~((f["origin_ts"] == f["origin_ts"].min()) &amp; (f["symbol"] == "A"))
+        summary = evaluate(f.loc[keep]).summary
+        assert (summary["n_obs"] == 39).all()
+&gt;       assert (summary["excluded_obs"] == 0).all()
+E       assert np.False_
+E        +  where np.False_ = all()
+E        +    where all = 0    1\n1    1\n2    1\nName: excluded_obs, dtype: int64 == 0.all
+
+forecasting/tests/test_resilience.py:84: AssertionError</failure></testcase><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[0]" time="0.006" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[1]" time="0.003" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[2]" time="0.004" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[3]" time="0.004" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[4]" time="0.004" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[5]" time="0.004" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[6]" time="0.003" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[7]" time="0.003" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[8]" time="0.003" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[9]" time="0.003" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[10]" time="0.003" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[11]" time="0.003" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[12]" time="0.003" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[13]" time="0.003" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[14]" time="0.004" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[15]" time="0.003" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[16]" time="0.003" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[17]" time="0.004" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[18]" time="0.006" /><testcase classname="forecasting.tests.test_resilience" name="test_random_price_paths_reconcile_cash_without_borrowing[19]" time="0.005" /></testsuite></testsuites>

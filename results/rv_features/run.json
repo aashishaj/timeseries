@@ -1,0 +1,16 @@
+{
+  "experiment": "rv_features",
+  "data": "real:kite (data/kite)",
+  "split": "dev: scored sessions 2026-02-06 -> 2026-09-11; last 40 sessions held out",
+  "symbols": "RELIANCE, HDFCBANK, ICICIBANK, INFY, TCS, BHARTIARTL, SBIN, ITC, LT, KOTAKBANK",
+  "models": "naive = random_walk; ewma_hl1 = ewma, halflife_sessions=1.0; lgbm = lightgbm; lgbm_market = lightgbm, market_features=True; lgbm_signed = lightgbm, semivariance_features=True; lgbm_market_signed = lightgbm, market_features=True, semivariance_features=True",
+  "git": "3ad49d1-dirty",
+  "walk_forward": {
+    "initial_train_sessions": 60,
+    "test_block_sessions": 5,
+    "window": "expanding",
+    "rolling_train_sessions": null,
+    "max_folds": null,
+    "holdout_sessions": 40
+  }
+}
