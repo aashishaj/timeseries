@@ -49,8 +49,16 @@ def momentum(close: pd.Series, ends: pd.DatetimeIndex) -> pd.Series:
     return me.shift(1) / me.shift(12) - 1
 
 
-def pick_schedule(stocks: dict[str, pd.DataFrame], rule: str) -> pd.Series:
-    """Signal date -> the rule's 3 stocks (decided at that close)."""
+def pick_schedule(
+    stocks: dict[str, pd.DataFrame],
+    rule: str,
+    n_picks: int = N_PICKS,
+    quarter_months: tuple[int, ...] = (3, 6, 9, 12),
+) -> pd.Series:
+    """Signal date -> the rule's ``n_picks`` stocks (decided at that close).
+
+    ``n_picks`` and ``quarter_months`` other than the defaults are for sensitivity
+    analysis only (results/picking/PLAN.md fixes 3 picks and calendar quarter ends)."""
     dates = None
     for df in stocks.values():
         dates = df.index if dates is None else dates.intersection(df.index)
@@ -58,7 +66,7 @@ def pick_schedule(stocks: dict[str, pd.DataFrame], rule: str) -> pd.Series:
     # Quarterly rules decide only at quarter ends, but momentum is always measured in
     # months (12 month ends back to 1 month end back), so compute it on every month end.
     ends = (
-        every_month[every_month.month.isin([3, 6, 9, 12])] if rule.endswith("-Q") else every_month
+        every_month[every_month.month.isin(quarter_months)] if rule.endswith("-Q") else every_month
     )
     if rule.startswith("MOM"):
         score = pd.DataFrame(
@@ -67,8 +75,8 @@ def pick_schedule(stocks: dict[str, pd.DataFrame], rule: str) -> pd.Series:
                 for s, df in stocks.items()
             }
         )
-        best = score.apply(lambda row: tuple(row.dropna().nlargest(N_PICKS).index), axis=1)
-        ok = score.notna().sum(axis=1) >= N_PICKS
+        best = score.apply(lambda row: tuple(row.dropna().nlargest(n_picks).index), axis=1)
+        ok = score.notna().sum(axis=1) >= n_picks
     elif rule == "LOWVOL-Q":
         fc = pd.DataFrame(
             {
@@ -76,8 +84,8 @@ def pick_schedule(stocks: dict[str, pd.DataFrame], rule: str) -> pd.Series:
                 for s, df in stocks.items()
             }
         )
-        best = fc.apply(lambda row: tuple(row.dropna().nsmallest(N_PICKS).index), axis=1)
-        ok = fc.notna().sum(axis=1) >= N_PICKS
+        best = fc.apply(lambda row: tuple(row.dropna().nsmallest(n_picks).index), axis=1)
+        ok = fc.notna().sum(axis=1) >= n_picks
     else:
         raise ValueError(f"unknown rule {rule!r}")
     return best[ok]

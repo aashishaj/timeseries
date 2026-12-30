@@ -1,5 +1,17 @@
 # NSE intraday forecasting
 
+## The rule book: what we have learned, rule by rule
+
+Every idea tested in this project is a card in [rulebook/](rulebook/README.md): its
+claim, the exact test written before running it, every result, an analysis and a
+blunt verdict. [rulebook/INDEX.md](rulebook/INDEX.md) lists them all. As of
+2026-12-30: 25 cards. 6 supported: the volatility forecasts, how much holding earns,
+and one tax rule (R25, using the yearly long-term exemption: small but real). 16
+rejected: every rule that tried to beat holding by timing the market or picking
+stocks, on the 10 stocks and again on 38 other NIFTY 50 stocks
+([results/wide/](results/wide/README.md)). 1 contradicted, 2 proposed. Check the cards
+and rebuild the index with `uv run forecasting rulebook`.
+
 ## ₹1,000 paper account: testing a 2% daily target
 
 The local app now includes a cash-only paper experiment, with whole shares,

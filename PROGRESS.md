@@ -35,6 +35,42 @@ a lockbox win on **real** NSE data; synthetic wins only show the pipeline works.
 
 ## Log
 
+### 2026-12-30, round 14: the tax rule and the 40-stock test
+- R24 (`results/harvest/`, `forecasting/picking/harvest.py`): hold all 10, sell
+  long-held shares each March within the Rs 1.25 lakh long-term exemption, buy back at
+  the next open (same-day buy-back nets out as intraday). Plan first. 2007-2023 +Rs 2.49
+  lakh; 2023-2026 -Rs 3,161: contradicted. Cause found: the period ends 8 months after
+  a buy-back, so those gains are short-term. R25 = R24 without harvesting in the 12
+  months before a planned sale (+Rs 2.39 lakh, +Rs 18,120 on the same data, so not proof).
+- 40-stock test (`results/wide/`, `forecasting/picking/wide.py`,
+  `configs/nifty50_others.yaml`): plan first, then Kite daily prices for the 40 NIFTY 50
+  stocks outside the 10 (`data/kite_daily_n50`). Data check left out BAJFINANCE
+  (alternating +100%/-50% records) and ADANIENT (unadjusted 2015 demerger).
+  - Timing rules R12-R16 on 37 stocks: 0-2 pass (23 needed), median -7 to -14 points.
+  - Picking on 24 stocks (7 picks): momentum +0.6 / +1.7 points (2 needed), low
+    volatility -6.3; momentum's good era was 2007-2020 here, the reverse of the 10.
+  - R25 passes both periods (+Rs 1.18 lakh over 20 years, +Rs 20,384 over 3); smaller
+    than the tax saved because buy-backs come up a share or two short and those shares
+    miss years of growth.
+- Rule book: 25 cards, 6 supported, 16 rejected, 1 contradicted, 2 proposed.
+
+### 2026-12-30, round 13: the rule book
+- `rulebook/`: one card per fact or decision rule, YAML front matter with every test
+  (stage: development / held-out / fresh / live; verdict: pass / fail /
+  inconclusive / info) and a blunt verdict. `forecasting/rulebook.py` checks that each
+  status follows from the record (e.g. "supported" needs a pass beyond development)
+  and writes `rulebook/INDEX.md`; `forecasting/tests/test_rulebook.py` fails CI on a
+  broken card or a stale index. Cards live outside `forecasting/`, so editing them
+  does not change the live pilot's code hash.
+- 24 cards: 5 supported (R01-R03, R08, R09), 16 rejected, 3 proposed (R22 momentum
+  forward record over three calendars, R23 momentum only with stable leadership,
+  R24 harvesting the yearly long-term exemption).
+- Momentum contradiction analysed (`results/picking/momentum_analysis.md`,
+  `python -m forecasting.picking.analysis`): beat holding in 9 of 19 years (6 of 6
+  since 2021); result swings by up to 6 points a year with the choice of quarter-end
+  months; lost before charges in 2007-2020; the 2021-2026 win came from SBIN,
+  BHARTIARTL, LT and ICICIBANK. Verdict: rejected as a rule now, forward record next.
+
 ### 2026-12-30, round 12: which stocks to hold (picking study)
 - Plan first (`results/picking/PLAN.md`): pick 3 of the 10 stocks by 12-1 momentum
   (monthly or quarterly) or lowest HAR volatility forecast (quarterly); sell leavers,
