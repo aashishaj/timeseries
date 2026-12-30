@@ -409,9 +409,23 @@ class App:
             counts = kb.backfill_daily(
                 kite, symbols, dt.date.fromisoformat(start), self.now().date(), self.daily_dir
             )
-            return f"Done: daily prices for {len(counts)} symbols saved."
+            return f"Done: daily prices for {len(counts)} symbols saved. " + self._record_forward()
 
         self.start_job("Download daily prices", work)
+
+    def _record_forward(self) -> str:
+        """Rule book R22/R23: append any finished month end to the momentum ledger."""
+        from forecasting.picking.forward import record_from_disk
+
+        ledger = self.root / "results" / "forward" / "momentum_ledger.csv"
+        try:
+            new = record_from_disk(self.daily_dir, ledger)
+        except Exception as exc:  # the download itself succeeded; say why the ledger did not
+            return f"Momentum ledger not updated ({type(exc).__name__}: {exc})."
+        if not new:
+            return "Momentum ledger: no newly finished month end."
+        rows = "; ".join(f"{r['month_end']}: {r['picks']}" for r in new)
+        return f"Momentum ledger: recorded {rows}."
 
 
 class UserError(Exception):

@@ -11,9 +11,9 @@ claim: >-
   and tax by 2+ points a year over the 3 years to the end of 2029.
 tests: []
 next: >-
-  Build a recorder that writes each month-end's picks for all three calendars to a
-  ledger before the next open, from 2026-12-31. Judge once, in January 2030. No real
-  money; nothing to change in between.
+  Recorder built (forecasting/picking/forward.py): each month end's picks go to
+  results/forward/momentum_ledger.csv after every Daily prices download in the app.
+  Judge once, in January 2030, exactly as results/forward/README.md says.
 ---
 
 ## Why test it this way

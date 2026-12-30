@@ -28,9 +28,10 @@ in about 11 seconds. The first real run is planned for **2026-12-31**.
    There should be forecast rows; initial scores should appear after **09:55**.
    The configured continuous-session window ends at 15:15; the process continues
    collecting outcomes until 15:30 and then exits.
-5. The calendar (`forecasting/configs/nse_calendar.yaml`) lists holidays up to 2026 only.
-   Add and check the 2027 exchange holidays before the first run in January 2027;
-   the runner refuses a date outside the configured years.
+5. The calendar (`forecasting/configs/nse_calendar.yaml`) covers 2024-2027. The 2027
+   holidays come from NSE's 2026-12-22 notice as listed by two independent sites; NSE's
+   own PDF did not load on 2026-12-30, so check it. The runner refuses a date outside
+   the configured years.
 
 If it stops, read the Terminal and status file, log in again if needed, and
 restart the launcher. Restarting reuses the ledger and training snapshot;

@@ -10,9 +10,9 @@ claim: >-
   6 months ago at least 0.5), and does not beat it otherwise.
 tests: []
 next: >-
-  Compute the ranking stability at every quarter end in R22's forward record, written
-  before the quarter starts. Judge once with R22 in January 2030, on those quarters
-  only. The 0.5 threshold is fixed now and must not be tuned on old data.
+  The ledger records the stability at every month end with R22's picks
+  (results/forward/momentum_ledger.csv). Judge once with R22 in January 2030, as
+  results/forward/README.md says. The 0.5 threshold is fixed and must not be tuned.
 ---
 
 ## Why

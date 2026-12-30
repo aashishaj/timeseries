@@ -35,6 +35,17 @@ a lockbox win on **real** NSE data; synthetic wins only show the pipeline works.
 
 ## Log
 
+### 2026-12-30 (evening), round 15: 2027 calendar and the momentum forward ledger
+- `nse_calendar.yaml` 2027: 10 weekday holidays and Muhurat on 2027-10-29, from NSE's
+  2026-12-22 notice as listed identically by calendarlabs.com and teamleaseregtech.com.
+  NSE's API is bot-protected (not used) and its circular PDF timed out: verify it.
+- `forecasting/picking/forward.py`: append-only ledger of each finished month end's
+  momentum picks (the calendar that rebalances that month) and R23's ranking
+  stability, with timestamps, `on_time` and data/code fingerprints. The app records
+  after every Daily prices download. Judging rules for January 2030 fixed in
+  `results/forward/README.md`. First row: the 2026-12-31 close, after the next daily
+  download.
+
 ### 2026-12-30, round 14: the tax rule and the 40-stock test
 - R24 (`results/harvest/`, `forecasting/picking/harvest.py`): hold all 10, sell
   long-held shares each March within the Rs 1.25 lakh long-term exemption, buy back at
