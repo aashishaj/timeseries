@@ -285,16 +285,19 @@ look turns the lockbox into another development set.
 ## Checking from a phone
 
 Every push runs the GitHub Actions workflow in `.github/workflows/ci.yml`: lint, the
-full test suite and a synthetic end-to-end backtest. To see it, open the repo in the
+full test suite and a synthetic end-to-end backtest, on Python 3.11, 3.13 and 3.14.
+The suite includes a fixed-result check (`forecasting/tests/test_fixed_results.py`):
+a small fixed-seed backtest whose scores must match a saved snapshot, so a change
+that quietly moves the numbers fails the build. To see it, open the repo in the
 GitHub app or on github.com, go to **Actions**, and open the latest run. A green tick
 means everything passed, and the run's **Summary** page shows the results table.
 
 That build does not install torch, so the rung 4 tests (N-BEATS, Chronos) are skipped
 in it. A second workflow, `.github/workflows/deep.yml` ("deep-models"), installs torch
 and Chronos and runs everything on macOS, where lightgbm and torch can clash. It runs
-every Monday, on pushes that change the models or dependencies, and by hand (**Actions**
--> **deep-models** -> **Run workflow**). It fails if any test is skipped or any model
-produces no forecasts.
+every Monday and by hand (**Actions** -> **deep-models** -> **Run workflow**), not on
+pushes: run it by hand after changing the models or dependencies. It fails if any test
+is skipped or any model produces no forecasts.
 
 The same lint checks run before every commit once the hook is on
 (`git config core.hooksPath .githooks`, once per clone). It stops a commit that the

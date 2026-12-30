@@ -3,18 +3,13 @@ name: deep-models
 # Rung 4 (N-BEATS, Chronos) needs torch, which the main `ci` workflow does not install,
 # so its tests are skipped there. This job installs it and runs on macOS, because the
 # lightgbm + torch OpenMP clash (fixed by running torch in a subprocess) only shows
-# up on macOS. It is slower than `ci`, so it runs weekly, by hand, and on pushes that
-# touch the models or the dependencies.
+# up on macOS. It is slower than `ci` and GitHub's macOS runners are sometimes
+# unavailable, so it runs only weekly and by hand (Actions tab -> deep-models ->
+# Run workflow), not on pushes. Run it by hand after changing models or dependencies.
 on:
   workflow_dispatch:
   schedule:
     - cron: "30 3 * * 1"  # Mondays 03:30 UTC (09:00 IST)
-  push:
-    paths:
-      - "forecasting/models/**"
-      - "pyproject.toml"
-      - "uv.lock"
-      - ".github/workflows/deep.yml"
 
 jobs:
   deep-macos:

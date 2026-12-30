@@ -35,6 +35,30 @@ a lockbox win on **real** NSE data; synthetic wins only show the pipeline works.
 
 ## Log
 
+### 2026-12-30, round 12: which stocks to hold (picking study)
+- Plan first (`results/picking/PLAN.md`): pick 3 of the 10 stocks by 12-1 momentum
+  (monthly or quarterly) or lowest HAR volatility forecast (quarterly); sell leavers,
+  keep stayers, split cash among entrants; Rs 10 lakh, delivery charges, round 9 tax
+  ledger; pass mark vs holding all 10 as in round 9; same periods as round 9.
+- New several-stock account (`forecasting/picking/portfolio.py`), identical to round
+  9's account on one stock; CLI `forecasting picking-study --split dev|final`.
+- Development 2007-2023: no rule passed. Momentum monthly +0.4 pts, quarterly -1.0,
+  low volatility -3.2 (holding all 10: 12.5%/yr after tax).
+- Final 2023-2026, all three run once for information: momentum +3.1 / +3.6 pts,
+  low volatility -8.8. Not a confirmation: momentum did not beat holding over the 17
+  development years. Best rate about 1.0% a month after tax. `results/picking/`.
+
+### 2026-12-30, round 11: fresh-data check on 31 unseen sessions
+- Tests written down first (`results/fresh_check/PLAN.md`), then 1-minute candles
+  for 2026-11-13 -> 2026-12-29 downloaded (31 sessions, complete). Scored once with
+  `--final` on rungs 1-3 (config `rv_fresh_2026_12.yaml` = rv_ladder with
+  `holdout_sessions: 31`).
+- 30min: `lgbm` 0.352 x naive, 0.964 x best rung 2 (p = 1e-5): **confirmed again**.
+- next_session: `arma_logrv_mix` 0.713 x naive (p = 0.0001); 0.947 x `hist_mean`
+  (p = 0.36): same direction, not significant on 310 forecasts.
+- Paper Rs 1,000 rules: breakout -Rs 8.14, reversion -Rs 17.52 over 31 days, no day
+  at 2%; equal-weight holding -0.24% before charges. Results: `results/fresh_check/`.
+
 ### 2026-11-23, round 10: a local model that explains the results
 - The app's "Ask about the results" box runs a small language model on the Mac
   (Apple MLX, `--extra slm`), offline, loaded from the local Hugging Face cache.

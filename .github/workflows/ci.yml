@@ -9,14 +9,24 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Oldest supported (pyproject requires-python), the owner's Mac, the newest.
+        # Newer Pythons are stricter in places (3.14 rejected a bare % in argparse
+        # help that 3.13 accepted), so a pass on one version proves little about another.
+        python: ["3.11", "3.13", "3.14"]
+    name: test (Python ${{ matrix.python }})
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.3.3  # no major tags since v8: pin the exact release
         with:
           enable-cache: true
+          python-version: ${{ matrix.python }}
       - name: Install
         run: uv sync --frozen
       - name: Lint
+        if: matrix.python == '3.14'
         run: |
           uv run ruff check .
           uv run ruff format --check .
@@ -35,5 +45,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: synthetic-results
+          name: synthetic-results-py${{ matrix.python }}
           path: results/ci/

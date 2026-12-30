@@ -7,22 +7,30 @@ for example, information through 09:20 is used to forecast variance from
 09:25–09:55, with the prediction recorded before 09:25. This is a new experiment;
 its numbers are not directly comparable to the existing zero-lead backtest.
 
-## Tomorrow: Tuesday, December 15, 2026
+## Each trading morning
+
+The pilot planned for 2026-12-15 never ran. Its preparation step was tried on
+2026-12-30 (`--prepare-only`): Kite login, training snapshot and both models worked
+in about 11 seconds. The first real run is planned for **2026-12-31**.
 
 1. Around **08:30–08:45 IST**, open `NSE Forecasting.command` and complete its
-   Kite login. The saved token failed authentication during setup; a fresh daily
-   login is required. Do not paste credentials into chat.
-2. Double-click `Live Forecasts.command` after logging in. It refreshes missing
-   historical data into its own cache, freezes training through the previous
-   trading session, fits the two models, and prints **ready**. Allow time for
-   downloads: existing local history ends November 12.
+   Kite login. Logins expire every morning at 06:00, so this is needed each day.
+   Do not paste credentials into chat.
+2. Double-click `Live Forecasts.command` after logging in. It downloads any missing
+   recent history into its own cache, freezes training through the previous
+   trading session, fits the two models, and prints **ready**.
 3. Leave its Terminal window open, keep the laptop plugged in with the lid open,
    and maintain internet access. The launcher prevents idle system sleep while
    running. It does not overcome a closed lid, power failure, or lost network.
-4. Check `data/shadow/2026-12-15/status.txt` after approximately **09:25 IST**.
+   (System Settings -> Battery -> Options -> "Prevent automatic sleeping on power
+   adapter when the display is off" also keeps it awake when the screen turns off.)
+4. Check `data/shadow/<today's date>/status.txt` after approximately **09:25 IST**.
    There should be forecast rows; initial scores should appear after **09:55**.
    The configured continuous-session window ends at 15:15; the process continues
    collecting outcomes until 15:30 and then exits.
+5. The calendar (`forecasting/configs/nse_calendar.yaml`) lists holidays up to 2026 only.
+   Add and check the 2027 exchange holidays before the first run in January 2027;
+   the runner refuses a date outside the configured years.
 
 If it stops, read the Terminal and status file, log in again if needed, and
 restart the launcher. Restarting reuses the ledger and training snapshot;
