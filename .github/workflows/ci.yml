@@ -31,7 +31,20 @@ jobs:
           uv run ruff check .
           uv run ruff format --check .
       - name: Tests (incl. lookahead-leakage tests)
-        run: uv run pytest -q
+        run: |
+          set -o pipefail
+          uv run pytest -q -rfE 2>&1 | tee pytest.log
+      - name: Name failing tests on the run page
+        # Run logs need a GitHub sign-in to read; annotations are public, so failures
+        # are readable without one.
+        if: failure()
+        run: |
+          grep -E '^(FAILED|ERROR) ' pytest.log | head -20 | while IFS= read -r line; do
+            echo "::error title=pytest (Python ${{ matrix.python }})::${line}"
+          done
+          detail=$(grep -E '^E ' pytest.log | head -25 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          [ -n "$detail" ] && echo "::error title=pytest details (Python ${{ matrix.python }})::${detail}"
+          true
       - name: Synthetic end-to-end backtest
         run: |
           uv run forecasting synth --out data/synthetic
